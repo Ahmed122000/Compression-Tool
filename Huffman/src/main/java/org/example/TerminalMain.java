@@ -1,6 +1,7 @@
 package org.example;
 
 import org.example.algorithm.huffman.Compressor;
+import org.example.algorithm.huffman.Decompressor;
 import org.example.utils.ByteCounter;
 import org.example.utils.Encoder;
 import org.example.utils.HeaderMaker;

@@ -1,4 +1,4 @@
-package org.example;
+package org.example.gui;
 
 import javax.swing.*;
 
@@ -10,7 +10,7 @@ public class Notification {
     long originSize;
     long compressedSize;
 
-    Notification(long runtime){
+    public Notification(long runtime){
 
         this.runtime = runtime;
         JOptionPane.showMessageDialog(null,"Your operation is Done in: " + this.runtime + " millisecond", "Task completed", JOptionPane.PLAIN_MESSAGE);

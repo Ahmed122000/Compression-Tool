@@ -1,6 +1,8 @@
 package org.example;
 
 import org.example.algorithm.huffman.Compressor;
+import org.example.algorithm.huffman.Decompressor;
+import org.example.gui.Notification;
 import org.example.gui.StartFrame;
 import org.example.utils.ByteCounter;
 import org.example.utils.Encoder;
@@ -31,7 +33,6 @@ public class GUIMain {
             ByteCounter bc = new ByteCounter();
             Encoder huffmanEncoder = new Encoder(startFrame.getFilePath(), bc);
             huffmanEncoder.encode();
-
             Hashtable<Byte, String> codes = huffmanEncoder.getHuffmanCodes();
 
             for (byte b : codes.keySet()) {

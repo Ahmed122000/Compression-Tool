@@ -1,4 +1,4 @@
-package org.example;
+package org.example.algorithm.huffman;
 
 import java.io.*;
 import java.util.HashMap;

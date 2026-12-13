@@ -1,7 +1,5 @@
 package org.example.utils;
 
-import org.example.utils.Encoder;
-
 import java.util.Hashtable;
 
 public class HeaderMaker {

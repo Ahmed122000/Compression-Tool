@@ -1,11 +1,11 @@
 package org.example;
 
+import org.example.gui.StartFrame;
+
 import java.util.Hashtable;
 
 
 public class GUIMain {
-
-
 
     public static void main(String[] args) {
         //start frame
@@ -16,6 +16,7 @@ public class GUIMain {
             startFrame.waitForStart(); // Wait for the start button to be clicked
         } catch (InterruptedException e) {
             e.printStackTrace();
+            startFrame.exit();
         }
 
         //start to calculate run-time

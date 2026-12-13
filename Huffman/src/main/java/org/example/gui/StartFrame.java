@@ -1,4 +1,4 @@
-package org.example;
+package org.example.gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -13,7 +13,9 @@ public class StartFrame extends JFrame implements ActionListener {
         private String fileName;
         private char choice = 'c';
         private final Object lock = new Object();
-    StartFrame(){
+
+
+        public StartFrame(){
 
         //the main frame
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -145,28 +147,31 @@ public class StartFrame extends JFrame implements ActionListener {
         }
     }
 
-    void setFilePath(String path){
+    public void setFilePath(String path){
         this.filePath = path;
     }
 
-    String getFilePath(){
+    public String getFilePath(){
         return filePath;
     }
 
-    void setFileName(String fileName){
+    public void setFileName(String fileName){
         this.fileName = fileName;
     }
 
-    String getFileName(){
+    public String getFileName(){
         return this.fileName;
     }
-    void setChoice(char c){
+    public void setChoice(char c){
         this.choice=c;
     }
 
-    char getChoice(){
+    public char getChoice(){
         return this.choice;
     }
 
+    public void exit(){
+        this.exit();
+    }
 
 }

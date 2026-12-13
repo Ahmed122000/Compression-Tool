@@ -1,4 +1,6 @@
-package org.example;
+package org.example.algorithm.huffman;
+
+import org.example.utils.HeaderMaker;
 
 import java.io.*;
 import java.util.Hashtable;

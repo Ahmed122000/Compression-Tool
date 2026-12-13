@@ -1,6 +1,10 @@
 package org.example;
 
-import java.util.Hashtable;
+import org.example.algorithm.huffman.Compressor;
+import org.example.utils.ByteCounter;
+import org.example.utils.Encoder;
+import org.example.utils.HeaderMaker;
+
 
 public class TerminalMain {
 

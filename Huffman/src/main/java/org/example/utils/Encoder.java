@@ -1,4 +1,6 @@
-package org.example;
+package org.example.utils;
+
+import org.example.utils.ByteCounter;
 
 import java.io.IOException;
 import java.util.Hashtable;

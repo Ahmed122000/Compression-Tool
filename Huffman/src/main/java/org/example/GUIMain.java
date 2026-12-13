@@ -1,6 +1,10 @@
 package org.example;
 
+import org.example.algorithm.huffman.Compressor;
 import org.example.gui.StartFrame;
+import org.example.utils.ByteCounter;
+import org.example.utils.Encoder;
+import org.example.utils.HeaderMaker;
 
 import java.util.Hashtable;
 

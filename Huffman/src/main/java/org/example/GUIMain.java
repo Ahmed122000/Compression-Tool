@@ -39,12 +39,16 @@ public class GUIMain {
                 System.out.println(b + " : " + codes.get(b));
             }
 
-            HeaderMaker headerMaker = new HeaderMaker(bc, huffmanEncoder);
+            HeaderMaker headerMaker = new HeaderMaker(huffmanEncoder.getHuffmanCodes());
 
             //start compress the file
             try {
-                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes());
-                compressor.compressFile(startFrame.getFilePath(), (startFrame.getFilePath() + ".hc"));
+                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes(), bc.getFileSize());
+
+                compressor.compressFile(
+                        startFrame.getFilePath(),
+                        (startFrame.getFilePath() + ".hc")
+                );
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -53,7 +57,7 @@ public class GUIMain {
             try {
                 Decompressor decompressor = new Decompressor();
                 String outputFilePath = outputFileName(startFrame);
-                decompressor.deCompressFile(startFrame.getFilePath(), outputFilePath);
+                decompressor.decompressFile(startFrame.getFilePath(), outputFilePath);
             }catch (Exception e){
                 e.printStackTrace();
             }

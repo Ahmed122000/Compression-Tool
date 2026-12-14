@@ -1,35 +1,16 @@
 package org.example.utils;
 
-import java.util.Hashtable;
+import java.util.HashMap;
+import java.util.Map;
 
 public class HeaderMaker {
 
-    ByteCounter bc;
-    Encoder encoder;
-    Hashtable<Byte, String> codes;
-    Hashtable<Byte, Long> freq;
+
+    Map<Byte, String> codes;
 
 
-    public HeaderMaker(ByteCounter bc, Encoder encoder){
-        this.bc = bc;
-        this.encoder = encoder;
-
-        this.freq = bc.getFrequency();
-        this.codes = encoder.getHuffmanCodes();
-    }
-
-    /**
-     * Function to count the bits in the last byte in the compressed file
-     * @return last, number of correct bits in the last byte
-     */
-    private byte lastBits(){
-        int last = 0;
-        for(byte b: codes.keySet()){
-            last += (freq.get(b) * codes.get(b).length());
-        }
-
-        last %= 8;
-        return (byte)last;
+    public HeaderMaker(Map<Byte, String> codes){
+        this.codes = codes;
     }
 
     /**
@@ -39,13 +20,12 @@ public class HeaderMaker {
      * 2. its corresponding byte in the real file
      * and hold number of bits in the last byte in the compress file
      */
-    public Hashtable<String, Byte> makeHeader(){
-        Hashtable<String, Byte> header = new Hashtable<String, Byte>();
+    public Map<String, Byte> makeHeader(){
+        Map<String, Byte> header = new HashMap<String, Byte>();
 
         for(byte b: this.codes.keySet()){
             header.put(this.codes.get(b), b);
         }
-        header.put("last", lastBits());
         return header;
     }
 }

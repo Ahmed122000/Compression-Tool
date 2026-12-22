@@ -1,13 +1,16 @@
 package org.example;
 
+import com.formdev.flatlaf.FlatDarkLaf;
 import org.example.algorithm.huffman.Compressor;
 import org.example.algorithm.huffman.Decompressor;
+import org.example.gui.MainFrame;
 import org.example.gui.Notification;
 import org.example.gui.StartFrame;
 import org.example.utils.ByteCounter;
 import org.example.utils.Encoder;
 import org.example.utils.HeaderMaker;
 
+import javax.swing.*;
 import java.util.Hashtable;
 
 
@@ -15,6 +18,11 @@ public class GUIMain {
 
     public static void main(String[] args) {
         //start frame
+        FlatDarkLaf.setup();
+        SwingUtilities.invokeLater( ()-> {
+            new MainFrame();
+        });
+        /*
         StartFrame startFrame = new StartFrame();
 
         //wait for the user to finish his interactions
@@ -39,12 +47,16 @@ public class GUIMain {
                 System.out.println(b + " : " + codes.get(b));
             }
 
-            HeaderMaker headerMaker = new HeaderMaker(bc, huffmanEncoder);
+            HeaderMaker headerMaker = new HeaderMaker(huffmanEncoder.getHuffmanCodes());
 
             //start compress the file
             try {
-                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes());
-                compressor.compressFile(startFrame.getFilePath(), (startFrame.getFilePath() + ".hc"));
+                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes(), bc.getFileSize());
+
+                compressor.compressFile(
+                        startFrame.getFilePath(),
+                        (startFrame.getFilePath() + ".hc")
+                );
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -53,7 +65,7 @@ public class GUIMain {
             try {
                 Decompressor decompressor = new Decompressor();
                 String outputFilePath = outputFileName(startFrame);
-                decompressor.deCompressFile(startFrame.getFilePath(), outputFilePath);
+                decompressor.decompressFile(startFrame.getFilePath(), outputFilePath);
             }catch (Exception e){
                 e.printStackTrace();
             }
@@ -64,13 +76,15 @@ public class GUIMain {
         Notification notification = new Notification(runtime);
         //give the user notification that the file is done
         System.out.println("this code took: " + runtime + " ms" + " == " + (runtime/1000) + " sec");
+*/
     }
 
 
+     /*
     static void compress(){
 
     }
-
+*/
     /**
      * Function to create the name for the decompressed file
      * @param startFrame the start frame that contains the info about the files

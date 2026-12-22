@@ -22,11 +22,11 @@ public class TerminalMain {
 
             //Hashtable<Byte, String> codes = huffmanEncoder.getHuffmanCodes();
 
-            HeaderMaker headerMaker = new HeaderMaker(bc, huffmanEncoder);
+            HeaderMaker headerMaker = new HeaderMaker(huffmanEncoder.getHuffmanCodes());
 
             //start compress the file
             try {
-                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes());
+                Compressor compressor = new Compressor(headerMaker, huffmanEncoder.getHuffmanCodes(), bc.getFileSize());
                 compressor.compressFile(args[1], (args[1] + ".hc"));
                 endTime= System.currentTimeMillis();
                 long original_size = compressor.getOriginFileSize();

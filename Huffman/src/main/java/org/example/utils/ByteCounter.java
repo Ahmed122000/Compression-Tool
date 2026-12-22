@@ -1,11 +1,14 @@
 package org.example.utils;
 
 import java.io.*;
-import java.util.Hashtable;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class ByteCounter{
-    private final Hashtable<Byte, Long> frequency = new Hashtable<Byte, Long>();
+    private Map<Byte, Long> frequency;
+    private long fileSize;
 
     /**
      * Responsible for reading the file and count the frequency of each byte in the file
@@ -14,29 +17,25 @@ public class ByteCounter{
      */
 
     public void countBytesFrequency(String filePath) throws IOException {
-        try {
-            BufferedInputStream bis = new BufferedInputStream(new FileInputStream(filePath));
+        fileSize = 0L;
+        frequency = new HashMap<>();
+        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(filePath))){
             byte[] buffer = new byte[1024];
             int bytesRead;
             while ((bytesRead = bis.read(buffer)) != -1) {
                 for(int i =0; i < bytesRead; i++){
                     frequency.put(buffer[i], (frequency.getOrDefault(buffer[i], 0L)+1));
+                    fileSize++;
                 }
             }
-
-            bis.close();
-
-        } catch (FileNotFoundException e) {
-            System.out.println("Error in Opening the file");
-            e.printStackTrace();
-            throw new RuntimeException(e);
         }
-
-
     }
 
-    public Hashtable<Byte, Long> getFrequency(){
-        return this.frequency;
+    public Map<Byte, Long> getFrequency(){
+        return Collections.unmodifiableMap(this.frequency);
     }
 
+    public long getFileSize(){
+        return this.fileSize;
+    }
 }

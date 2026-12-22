@@ -4,17 +4,11 @@ import javax.swing.*;
 
 public class Notification {
 
-    char operation;
-    long runtime;
-    int headerSize;
-    long originSize;
-    long compressedSize;
+    public static void showSuccess(String message){
+        JOptionPane.showMessageDialog(null,message,"Success", JOptionPane.PLAIN_MESSAGE);
+    }
 
-    public Notification(long runtime){
-
-        this.runtime = runtime;
-        JOptionPane.showMessageDialog(null,"Your operation is Done in: " + this.runtime + " millisecond", "Task completed", JOptionPane.PLAIN_MESSAGE);
-
-
+    public static void showError(String message){
+        JOptionPane.showMessageDialog(null,message,"Error", JOptionPane.ERROR_MESSAGE);
     }
 }

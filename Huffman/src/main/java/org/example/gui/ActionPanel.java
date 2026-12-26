@@ -37,4 +37,12 @@ public class ActionPanel extends JPanel {
     public void addActionListener(ActionListener actionListener){
         startButton.addActionListener(actionListener);
     }
+
+    public void enableStartButton(){
+        this.startButton.setEnabled(true);
+    }
+
+    public void disableStartButton(){
+        this.startButton.setEnabled(false);
+    }
 }

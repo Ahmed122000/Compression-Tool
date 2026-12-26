@@ -1,4 +1,4 @@
-package org.example.algorithm.huffman;
+package org.example.algorithm;
 
 import org.example.utils.HeaderMaker;
 
@@ -39,7 +39,7 @@ public class Compressor {
             // write data for decompress
             long numsOutput = 0;
 
-            Map<String, Byte> hashMap = this.headerMaker.makeHeader();
+            Map<String, Byte> hashMap = this.headerMaker.createHeader();
             oos.writeLong(this.originFileSize);
             oos.writeObject(hashMap); //write hashtable of the codes
             oos.flush();

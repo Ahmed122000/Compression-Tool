@@ -1,9 +1,13 @@
 package org.example.gui;
 
+import org.example.controller.CompressionController;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.nio.file.Path;
+import java.util.concurrent.ExecutionException;
 
 public class WorkspacePanel extends JPanel {
 
@@ -11,8 +15,9 @@ public class WorkspacePanel extends JPanel {
     private final FileSelectionPanel fileSelectionPanel;
     private final OutputSelectionPanel outputSelectionPanel;
     private final ActionPanel actionPanel;
-
+    private final CompressionController controller;
     public WorkspacePanel() {
+        controller = new CompressionController();
         this.setLayout(new BorderLayout());
         this.setBackground(Color.decode("#050d1b"));
 
@@ -38,15 +43,57 @@ public class WorkspacePanel extends JPanel {
         this.setActionPanelActionListener(e -> {
             File selectedFile = getSelectedFile();
             boolean compress = isCompressSelected();
-
+            Path outputDirectory = outputSelectionPanel.getSelectedDirectory();
             if (selectedFile == null) {
                 Notification.showError("Please select a file first!");
                 return;
             }
-            if(outputSelectionPanel.getSelectedDirectory() == null){
+            if(outputDirectory == null){
                 Notification.showError("Please select a Folder to output first!");
                 return;
             }
+            actionPanel.disableStartButton();
+            new SwingWorker<Void, Void>() {
+
+                @Override
+                protected Void doInBackground() throws Exception {
+                    if (compress) {
+                        controller.compress(selectedFile.toPath(), outputDirectory);
+                    } else {
+                        controller.decompress(selectedFile.toPath(), outputDirectory);
+                    }
+                    return null;
+                }
+
+                @Override
+                protected void done() {
+                    try {
+                        // Retrieves the result and rethrows any background exception.
+                        get();
+
+                        Notification.showSuccess(
+                                compress
+                                        ? "File compressed successfully"
+                                        : "File decompressed successfully"
+                        );
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                        Notification.showError("The operation was interrupted.");
+
+                    } catch (ExecutionException ex) {
+                        Throwable cause = ex.getCause();
+
+                        Notification.showError(
+                                cause != null && cause.getMessage() != null
+                                        ? cause.getMessage()
+                                        : "An unexpected error occurred."
+                        );
+                    }finally{
+                        actionPanel.enableStartButton();
+                    }
+                }
+
+            }.execute();
         });
 
         this.setFileSelectionActionListener(e -> {

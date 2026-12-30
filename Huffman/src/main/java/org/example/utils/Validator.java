@@ -14,6 +14,6 @@ public class Validator {
     }
 
     public boolean isValidDecompressedFile(Path filePath){
-        return filePath != null && Files.isRegularFile(filePath) && filePath.endsWith(".hc");
+        return filePath != null && Files.isRegularFile(filePath) && filePath.getFileName().endsWith(".hc");
     }
 }

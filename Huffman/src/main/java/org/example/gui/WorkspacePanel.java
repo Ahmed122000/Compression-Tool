@@ -1,6 +1,7 @@
 package org.example.gui;
 
 import org.example.controller.CompressionController;
+import org.example.utils.Validator;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,12 +12,14 @@ import java.util.concurrent.ExecutionException;
 
 public class WorkspacePanel extends JPanel {
 
+    private final Validator validator;
     private final OperationPanel operationPanel;
     private final FileSelectionPanel fileSelectionPanel;
     private final OutputSelectionPanel outputSelectionPanel;
     private final ActionPanel actionPanel;
     private final CompressionController controller;
     public WorkspacePanel() {
+        validator = new Validator();
         controller = new CompressionController();
         this.setLayout(new BorderLayout());
         this.setBackground(Color.decode("#050d1b"));
@@ -44,6 +47,7 @@ public class WorkspacePanel extends JPanel {
             File selectedFile = getSelectedFile();
             boolean compress = isCompressSelected();
             Path outputDirectory = outputSelectionPanel.getSelectedDirectory();
+
             if (selectedFile == null) {
                 Notification.showError("Please select a file first!");
                 return;
@@ -52,7 +56,29 @@ public class WorkspacePanel extends JPanel {
                 Notification.showError("Please select a Folder to output first!");
                 return;
             }
-            actionPanel.disableStartButton();
+
+            if(
+                   !compress && validator.isValidDecompressedFile(selectedFile.toPath())
+            ){
+                Notification.showError("Invalid File to decompress");
+                return;
+            }
+
+            if(
+                    compress && validator.isValidInputFilePath(selectedFile.toPath())
+            ){
+                Notification.showError("Invalid File to compress");
+                return;
+            }
+
+            if(
+                    validator.isValidOutputDirectory(outputDirectory)
+            ){
+                Notification.showError("Invalid Directory to decompress file into");
+                return;
+            }
+
+            this.disableAllButtons();
             new SwingWorker<Void, Void>() {
 
                 @Override
@@ -89,7 +115,7 @@ public class WorkspacePanel extends JPanel {
                                         : "An unexpected error occurred."
                         );
                     }finally{
-                        actionPanel.enableStartButton();
+                        enableAllButtons();
                     }
                 }
 
@@ -121,5 +147,20 @@ public class WorkspacePanel extends JPanel {
 
     public void setFileSelectionActionListener(ActionListener actionListener){
         fileSelectionPanel.setActionListener(actionListener);
+    }
+
+    private void disableAllButtons(){
+        actionPanel.disableStartButton();
+        operationPanel.disableOperationButtons();
+        fileSelectionPanel.disableBrowseButton();
+        outputSelectionPanel.disableBrowseButton();
+
+    }
+
+    private void enableAllButtons(){
+        actionPanel.enableStartButton();
+        operationPanel.enableOperationButtons();
+        fileSelectionPanel.enableBrowseButton();
+        outputSelectionPanel.enableBrowseButton();
     }
 }

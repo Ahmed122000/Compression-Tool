@@ -118,6 +118,15 @@ public class OperationPanel extends JPanel {
         return compress.isSelected();
     }
 
+    public void disableOperationButtons(){
+        this.compress.setEnabled(false);
+        this.decompress.setEnabled(false);
+    }
+
+    public void enableOperationButtons(){
+        this.compress.setEnabled(true);
+        this.decompress.setEnabled(true);
+    }
     private void updateCardBorder(RoundedPanel card, Color color) {
         card.setBorderColor(color);
     }

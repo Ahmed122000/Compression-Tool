@@ -15,12 +15,13 @@ public class FileSelectionPanel extends JPanel {
     private final JLabel fileSizeLabel;
     private ActionListener actionListener;
 
+    private final JButton browseButton;
     public FileSelectionPanel() {
         JLabel heading = new  JLabel("SELECT FILE:");
         heading.setForeground(Color.decode("#9bb0c9"));
         heading.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JButton browseButton = new JButton("Browse Files");
+        browseButton = new JButton("Browse Files");
         browseButton.setBackground(Color.decode("#078bff"));
         browseButton.setForeground(Color.WHITE);
         browseButton.setFocusPainted(false);
@@ -111,6 +112,14 @@ public class FileSelectionPanel extends JPanel {
             index++;
         }
         return String.format("%.2f %s", convertedSize, size[index]);
+    }
+
+    public void disableBrowseButton(){
+        this.browseButton.setEnabled(false);
+    }
+
+    public void enableBrowseButton(){
+        this.browseButton.setEnabled(true);
     }
 
     public void setActionListener(ActionListener actionListener) {

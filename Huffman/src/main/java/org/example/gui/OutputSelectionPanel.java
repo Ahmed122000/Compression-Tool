@@ -11,6 +11,7 @@ import java.nio.file.Path;
 public class OutputSelectionPanel extends JPanel {
     private JLabel outputDestination;
     private Path selectedDirectory;
+    private final JButton browseButton;
 
     public OutputSelectionPanel() {
 
@@ -21,7 +22,7 @@ public class OutputSelectionPanel extends JPanel {
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         //Browse Button
-        JButton browseButton = new JButton("Browse Directories");
+        browseButton = new JButton("Browse Directories");
         browseButton.setBackground(Color.decode("#078bff"));
         browseButton.setForeground(Color.WHITE);
         browseButton.setFocusPainted(false);
@@ -105,6 +106,14 @@ public class OutputSelectionPanel extends JPanel {
         }
 
         outputDestination.setText(outputDirectory.toString());
+    }
+
+    public void disableBrowseButton(){
+        this.browseButton.setEnabled(false);
+    }
+
+    public void enableBrowseButton(){
+        this.browseButton.setEnabled(true);
     }
 }
 

@@ -5,154 +5,217 @@ import org.example.io.BitOutputStream;
 import org.example.utils.ByteCounter;
 import org.example.utils.Encoder;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.Map;
 
-/**
- * Compresses files using the Huffman coding algorithm.
- *
- * <p>The compression process consists of several stages:</p>
- * <ol>
- *     <li>Count the frequency of each byte in the input file.</li>
- *     <li>Build the Huffman tree and generate the corresponding codes.</li>
- *     <li>Write the original file size as metadata.</li>
- *     <li>Serialize the Huffman tree into a compact bit-level representation.</li>
- *     <li>Read the original file and replace each byte with its Huffman code.</li>
- *     <li>Write the encoded bits to the compressed output file.</li>
- * </ol>
- *
- * <p>The compressed file format consists of:</p>
- * <ul>
- *     <li>An 8-byte header containing the original file size.</li>
- *     <li>The serialized Huffman tree, padded to a byte boundary.</li>
- *     <li>The compressed payload, padded to a byte boundary.</li>
- * </ul>
- *
- * <p>The original file is read twice. The first pass calculates byte
- * frequencies, which are required to construct the Huffman tree.
- * The second pass encodes the file using the generated Huffman codes.</p>
- *
- * @see ByteCounter
- * @see Encoder
- * @see HuffmanTreeSerializer
- * @see BitOutputStream
- */
 public class Compressor {
 
     private long originalFileSize;
     private long compressedFileSize;
 
     private final HuffmanTreeSerializer serializer;
-    private final byte[] buffer = new byte[8192];
 
-    /**
-     * Creates a new compressor and initializes its Huffman tree serializer.
-     */
     public Compressor() {
         this.serializer = new HuffmanTreeSerializer();
     }
 
-    /**
-     * Compresses the specified input file and saves the result
-     * in the specified output directory.
-     *
-     * <p>The output file is created using the original filename
-     * followed by the {@code .hc} extension.</p>
-     *
-     * <p>The original file size is written first using a
-     * {@link DataOutputStream}. The Huffman tree and compressed
-     * payload are then written through a {@link BitOutputStream}
-     * wrapping the same output stream.</p>
-     *
-     * <p>The bit stream is flushed after encoding to ensure that
-     * any remaining bits are written as a complete byte, with
-     * unused positions padded with zeros.</p>
-     *
-     * @param filePath the path of the input file to compress
-     * @param compressFileDir the directory where the compressed
-     *                        file will be created
-     * @throws IOException if the input path is not a regular file,
-     *                     the output path is not a directory,
-     *                     or an I/O error occurs during compression
-     */
-    public void compressFile(Path filePath, Path compressFileDir) throws IOException {
-        if (!Files.isRegularFile(filePath)) {
-            throw new IOException("Input path is not a regular file: " + filePath);
-        }
+    public void compressFile(Path filePath, Path compressFileDir)
+            throws IOException {
 
-        if (!Files.isDirectory(compressFileDir)) {
-            throw new NotDirectoryException(
-                    "Path: " + compressFileDir + " is not a directory"
-            );
-        }
+        // Reset previous operation's results.
+        originalFileSize = 0;
+        compressedFileSize = 0;
 
-        Path outputPath = compressFileDir.resolve(filePath.getFileName() + ".hc");
-        int copies = 1;
-        while(Files.exists(outputPath)){
-            outputPath = compressFileDir.resolve(
-                    filePath.getFileName()+ ("("+ (copies++) + ").hc" ));
-        }
+        validatePaths(filePath, compressFileDir);
 
-        if (Files.exists(outputPath)) {
-            outputPath = compressFileDir.resolve(
-                    filePath.getFileName() + "(1).hc"
-            );
-        }
+        // First pass: count byte frequencies.
         ByteCounter counter = new ByteCounter(filePath);
+
         Encoder encoder = new Encoder(counter.getFrequency());
         encoder.encode();
 
-        this.originalFileSize = counter.getFileSize();
+        originalFileSize = counter.getFileSize();
+
         Map<Byte, String> codes = encoder.getHuffmanCodes();
 
-        try (DataOutputStream dos = new DataOutputStream(
-                new BufferedOutputStream(Files.newOutputStream(outputPath)))) {
+        // Generate the desired final filename.
+        Path desiredOutputPath = compressFileDir.resolve(
+                filePath.getFileName() + ".hc"
+        );
 
-            dos.writeLong(originalFileSize);
+        // Create a temporary file in the same output directory.
+        // This ensures the final move stays on the same filesystem.
+        Path temporaryPath = Files.createTempFile(
+                compressFileDir,
+                ".sah-compress-",
+                ".tmp"
+        );
 
-            BitOutputStream bos = new BitOutputStream(dos);
-            serializer.serialize(encoder.getHuffmanTreeRoot(), bos);
+        boolean completed = false;
 
-            try (BufferedInputStream bis = new BufferedInputStream(
-                    Files.newInputStream(filePath))) {
+        try {
 
-                int bytesRead;
+            // Second pass: write the compressed data.
+            try (DataOutputStream dos = new DataOutputStream(
+                    new BufferedOutputStream(
+                            Files.newOutputStream(
+                                    temporaryPath,
+                                    StandardOpenOption.WRITE,
+                                    StandardOpenOption.TRUNCATE_EXISTING
+                            )
+                    )
+            )) {
 
-                while ((bytesRead = bis.read(buffer)) != -1) {
-                    for (int i = 0; i < bytesRead; i++) {
-                        String code = codes.get(buffer[i]);
+                // Write the original file size.
+                dos.writeLong(originalFileSize);
 
-                        for (char bit : code.toCharArray()) {
-                            bos.writeBit(bit == '0' ? 0 : 1);
+                BitOutputStream bos = new BitOutputStream(dos);
+
+                // Write the Huffman tree.
+                serializer.serialize(
+                        encoder.getHuffmanTreeRoot(),
+                        bos
+                );
+
+                // Encode the original file.
+                long bytesProcessed = 0;
+
+                try (BufferedInputStream bis = new BufferedInputStream(
+                        Files.newInputStream(filePath)
+                )) {
+
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+
+                    while ((bytesRead = bis.read(buffer)) != -1) {
+
+                        for (int i = 0; i < bytesRead; i++) {
+
+                            String code = codes.get(buffer[i]);
+
+                            // The input may have changed since the first pass.
+                            if (code == null) {
+                                throw new IOException(
+                                        "Input file changed during compression"
+                                );
+                            }
+
+                            for (int j = 0; j < code.length(); j++) {
+                                bos.writeBit(
+                                        code.charAt(j) == '0' ? 0 : 1
+                                );
+                            }
                         }
+
+                        bytesProcessed += bytesRead;
                     }
                 }
+
+                // Detect a file that became shorter during compression.
+                if (bytesProcessed != originalFileSize) {
+                    throw new IOException(
+                            "Input file changed during compression"
+                    );
+                }
+
+                // Write any remaining bits.
+                bos.flush();
             }
 
-            bos.flush();
+            // Publish the completed file without overwriting anything.
+            Path finalOutputPath = moveToAvailablePath(
+                    temporaryPath,
+                    desiredOutputPath
+            );
+
+            completed = true;
+            compressedFileSize = Files.size(finalOutputPath);
+
+
+
+        } finally {
+
+            // Remove the temporary file if the operation failed.
+            if (!completed) {
+                Files.deleteIfExists(temporaryPath);
+            }
+        }
+    }
+
+    private void validatePaths(Path input, Path outputDir)
+            throws IOException {
+
+        if (input == null || !Files.isRegularFile(input)) {
+            throw new IOException(
+                    "Input path is not a regular file: " + input
+            );
         }
 
-        this.compressedFileSize = Files.size(outputPath);
+        if (outputDir == null || !Files.isDirectory(outputDir)) {
+            throw new NotDirectoryException(
+                    "Output path is not a directory: " + outputDir
+            );
+        }
     }
 
     /**
-     * Returns the size of the original file in bytes.
+     * Moves the completed temporary file to an available filename.
      *
-     * @return the original file size in bytes
+     * If the desired filename already exists, numbered alternatives
+     * are generated:
+     *
+     * file.txt.hc
+     * file.txt(1).hc
+     * file.txt(2).hc
      */
+    private Path moveToAvailablePath(Path temporaryPath, Path desiredPath)
+            throws IOException {
+
+        String originalName = desiredPath.getFileName().toString();
+
+        int extensionIndex = originalName.lastIndexOf(".hc");
+
+        String baseName = originalName.substring(0, extensionIndex);
+        String extension = originalName.substring(extensionIndex);
+
+        int copies = 0;
+
+        while (true) {
+
+            Path candidate;
+
+            if (copies == 0) {
+                candidate = desiredPath;
+            } else {
+                candidate = desiredPath.resolveSibling(
+                        baseName + "(" + copies + ")" + extension
+                );
+            }
+
+            try {
+                // No REPLACE_EXISTING: an existing file is never replaced.
+                return Files.move(temporaryPath, candidate);
+
+            } catch (FileAlreadyExistsException e) {
+                copies++;
+            }
+        }
+    }
+
     public long getOriginalFileSize() {
-        return this.originalFileSize;
+        return originalFileSize;
     }
 
-    /**
-     * Returns the size of the compressed file in bytes.
-     *
-     * @return the compressed file size in bytes
-     */
     public long getCompressedFileSize() {
-        return this.compressedFileSize;
+        return compressedFileSize;
     }
 }

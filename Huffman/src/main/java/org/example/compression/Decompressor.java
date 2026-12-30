@@ -100,10 +100,13 @@ public class Decompressor {
                     decompressedFileDir
             );
 
+            String outputFileName = decompressedPath.getFileName().toString();
             int copies = 1;
-            while(Files.exists(decompressedPath)){
-                decompressedPath = decompressedPath.resolve(
-                        compressedFilePath.getFileName()+ ("("+ (copies++) + ")" ));
+
+            while (Files.exists(decompressedPath)) {
+                decompressedPath = decompressedFileDir.resolve(
+                        outputFileName + "(" + copies++ + ")"
+                );
             }
 
             // Handle empty files without reading a Huffman tree.

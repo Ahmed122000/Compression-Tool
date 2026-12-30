@@ -13,7 +13,7 @@ public class Validator {
         return outputDirectory != null && Files.isDirectory(outputDirectory);
     }
 
-    public boolean isValidDecompressedFile(Path filePath){
+    public boolean isValidCompressedFile(Path filePath){
         return filePath != null && Files.isRegularFile(filePath) && filePath.getFileName().endsWith(".hc");
     }
 }

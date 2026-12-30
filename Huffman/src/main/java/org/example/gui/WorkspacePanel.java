@@ -58,7 +58,7 @@ public class WorkspacePanel extends JPanel {
             }
 
             if(
-                   !compress && !validator.isValidDecompressedFile(selectedFile.toPath())
+                   !compress && !validator.isValidCompressedFile(selectedFile.toPath())
             ){
                 Notification.showError("Invalid File to decompress");
                 return;

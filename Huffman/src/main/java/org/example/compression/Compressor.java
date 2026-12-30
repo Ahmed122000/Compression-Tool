@@ -89,8 +89,18 @@ public class Compressor {
             );
         }
 
-        Path outputPath = compressFileDir.resolve(filePath.getFileName().toString() + ".hc");
+        Path outputPath = compressFileDir.resolve(filePath.getFileName() + ".hc");
+        int copies = 1;
+        while(Files.exists(outputPath)){
+            outputPath = compressFileDir.resolve(
+                    filePath.getFileName()+ ("("+ (copies++) + ").hc" ));
+        }
 
+        if (Files.exists(outputPath)) {
+            outputPath = compressFileDir.resolve(
+                    filePath.getFileName() + "(1).hc"
+            );
+        }
         ByteCounter counter = new ByteCounter(filePath);
         Encoder encoder = new Encoder(counter.getFrequency());
         encoder.encode();

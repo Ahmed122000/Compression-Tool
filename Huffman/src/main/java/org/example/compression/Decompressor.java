@@ -100,6 +100,12 @@ public class Decompressor {
                     decompressedFileDir
             );
 
+            int copies = 1;
+            while(Files.exists(decompressedPath)){
+                decompressedPath = decompressedPath.resolve(
+                        compressedFilePath.getFileName()+ ("("+ (copies++) + ")" ));
+            }
+
             // Handle empty files without reading a Huffman tree.
             if (fileSize == 0) {
                 try (OutputStream ignored =
